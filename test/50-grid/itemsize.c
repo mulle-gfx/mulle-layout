@@ -106,11 +106,8 @@ int   main()
    
    for( i = 0; i < array_count( screen_sizes); i++)
    {
-      mulle_printf( "screen_size: %g,%g area:%g\n", screen_sizes[ i].width, screen_sizes[ i].height,
-                                                 screen_sizes[ i].width * screen_sizes[ i].height);
       for( j = 0; j < array_count( item_sizes); j++)
       {
-         mulle_printf( "   item_size: %g,%g\n", item_sizes[ j].width, item_sizes[ j].height);
          for( k = 0; k < array_count( space_sizes); k++)
          {
             for( l = 0; l < array_count( number_of_items); l++)
@@ -130,25 +127,20 @@ int   main()
                      rval = MulleGridConstruct( &grid, number_of_items[ l], &state);
                      if( MulleGridIsValid( &grid))
                      {
-                        assert( rval == 1);
-                        mulle_printf( "      spacing_size: %g,%g ", space_sizes[ k].width, space_sizes[ k].height);
-                        mulle_printf( "row/column: %u,%u ", row_values[ m], column_values[ n]);
-                        mulle_printf( "#%td ==> itemSize:%g,%g rows/columns:%u/%u area:%g",
-                                                number_of_items[ l],
-                                                grid.itemSize.width, grid.itemSize.height,
-                                                grid.rows,
-                                                grid.columns,
-                                                number_of_items[ l] * grid.itemSize.width * grid.itemSize.height);
-                        if( ! CGRectEqualToRect( grid.canvas, canvas))
+                        if( rval != 1)
                         {
-                           mulle_printf( " canvas:{%g,%g,%g,%g}",
-                                 grid.canvas.origin.x, grid.canvas.origin.y,
-                                 grid.canvas.size.width, grid.canvas.size.height);
+                           fprintf( stderr, "MulleGridConstruct returned %d for a valid grid\n", rval);
+                           return( 1);
                         }
-                        mulle_printf( "\n");
                      }
                      else
-                        assert( rval == 0);
+                     {
+                        if( rval != 0)
+                        {
+                           fprintf( stderr, "MulleGridConstruct returned %d for an invalid grid\n", rval);
+                           return( 1);
+                        }
+                     }
                   }       
                }
             }

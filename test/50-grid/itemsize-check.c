@@ -77,34 +77,38 @@ int   main()
                         cols,
                         CGSizeMake( 10, 10));
          rval = MulleGridConstruct( &grid, 1024, NULL);
-         if( MulleGridIsValid( &grid))
-         {
-            mulle_printf( "row/column: %u,%u ", rows, cols);
-            mulle_printf( "==> itemSize:%g,%g itemAspect:%g itemArea:%g rows/columns:%u/%u area:%g",
-                              grid.itemSize.width, grid.itemSize.height,
-                              grid.itemSize.width / grid.itemSize.height,
-                              grid.itemSize.width * grid.itemSize.height,
-                              grid.rows,
-                              grid.columns,
-                              1024 * grid.itemSize.width * grid.itemSize.height);
-            mulle_printf( "\n");
+          if( MulleGridIsValid( &grid))
+          {
+             if( rval != 1)
+             {
+                fprintf( stderr, "MulleGridConstruct returned %d for a valid grid\n", rval);
+                return( 1);
+             }
 
-            // do after print :)
-            assert( rval == 1);
-
-            area = (1024 * 768) - (grid.itemSize.width * grid.itemSize.height * 1024);
-            if( area < closest)
-            {
-               closest_rows    = rows;
-               closest_columns = cols;
-               closest         = area;
-            }
-         }
-         else
-            assert( rval == 0);
+             area = (1024 * 768) - (grid.itemSize.width * grid.itemSize.height * 1024);
+             if( area < closest)
+             {
+                closest_rows    = rows;
+                closest_columns = cols;
+                closest         = area;
+             }
+          }
+          else
+          {
+             if( rval != 0)
+             {
+                fprintf( stderr, "MulleGridConstruct returned %d for an invalid grid\n", rval);
+                return( 1);
+             }
+          }
       }
 
-   mulle_printf( "closest: %d,%d\n", closest_rows, closest_columns);
+   if( closest_rows != 27 || closest_columns != 38)
+   {
+      fprintf( stderr, "closest is %d,%d instead of 27,38\n",
+                      closest_rows, closest_columns);
+      return( 1);
+   }
    return( 0);
 }
 
