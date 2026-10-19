@@ -28,6 +28,6 @@
       "src/reflect/_mulle-layout-provide.h"
    ],
    "dependencies" : {
-      "MulleUI/mulle-geometry": "*"
+      "mulle-gfx/mulle-geometry": "*"
    }
 }
