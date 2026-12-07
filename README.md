@@ -221,7 +221,38 @@ Partitions a frame into a `rowSize × columnSize` grid of rects.
 * [API Summary](asset/dox/api/toc)
 * [Coder Guide](asset/howto/coder/mulle-layout)
 
+## Usage
 
+Manual, incremental layout of rectangles in rows and columns. Neighboring
+margins merge (the larger one wins), and a rectangle that does not fit
+starts a new row:
+
+``` c
+#include <mulle-layout/mulle-layout.h>
+
+int  main( void)
+{
+   struct MulleLayout  layout;
+
+   MulleLayoutInit( &layout, CGRectMake( 0, 0, 180, 60), MulleEdgeInsetsZero);
+
+   for( int i = 0; i < 5; i++)
+   {
+      CGRect  r = MulleLayoutAddToRow( &layout,
+                                       CGSizeMake( 50, 20),
+                                       MulleEdgeInsetsMake( 0, 10, 0, 10));
+      if( CGRectIsNull( r))                 /* didn't fit -> new row */
+      {
+         MulleLayoutNewRow( &layout);
+         r = MulleLayoutAddToRow( &layout,
+                                  CGSizeMake( 50, 20),
+                                  MulleEdgeInsetsMake( 0, 10, 0, 10));
+      }
+      printf( "slot %d at (%g, %g)\n", i, r.origin.x, r.origin.y);
+   }
+   return( 0);
+}
+```
 
 
 ### You are here
@@ -234,52 +265,35 @@ Partitions a frame into a `rowSize × columnSize` grid of rects.
 
 ## Add
 
+**This project is a component of the [mulle-gfx](//github.com/mulle-gfx/mulle-gfx) library.
+As such you usually will *not* add or install it individually, unless you
+specifically do not want to link against `mulle-gfx`.**
 
 
+### Add as an individual component
 
-
-### Add mulle-layout as a cmake subproject
-
-In your code include its header:
-
-``` c
-#include <mulle-layout/mulle-layout.h>
-```
-
-Add mulle-layout and its dependencies to your `CMakeLists.txt` with
-[FetchContent](https://cmake.org/cmake/help/latest/module/FetchContent.html):
-
-``` cmake
-include( FetchContent)
-
-include_directories( SYSTEM "${CMAKE_BINARY_DIR}/include")
-
-set( MULLE__GEOMETRY_TAG "master" CACHE STRING "branch or tag to fetch mulle-geometry from")
-
-FetchContent_Declare( MULLE__GEOMETRY
-   GIT_REPOSITORY https://github.com/mulle-gfx/mulle-geometry.git
-   GIT_TAG        "${MULLE__GEOMETRY_TAG}")
-FetchContent_MakeAvailable( MULLE__GEOMETRY)
-
-set( MULLE__LAYOUT_TAG "master" CACHE STRING "branch or tag to fetch mulle-layout from")
-
-FetchContent_Declare( MULLE__LAYOUT
-   GIT_REPOSITORY https://github.com/mulle-gfx/mulle-layout.git
-   GIT_TAG        "${MULLE__LAYOUT_TAG}")
-FetchContent_MakeAvailable( MULLE__LAYOUT)
-
-target_link_libraries( ${PROJECT_NAME} PUBLIC mulle-layout)
-```
-
-Or add to your mulle-sde project with:
+Use [mulle-sde](https://mulle-sde.github.io/) to add mulle-layout to your project:
 
 ``` sh
 mulle-sde add github:mulle-gfx/mulle-layout
 ```
 
+To only add the sources of mulle-layout with dependency
+sources use [clib](https://github.com/clibs/clib):
+
+
+``` sh
+clib install --out src/mulle-gfx mulle-gfx/mulle-layout
+```
+
+Add `-isystem src/mulle-gfx` to your `CFLAGS` and compile all the sources that were downloaded with your project.
+
+
 ## Install
 
-Use [mulle-sde](//github.com/mulle-sde) to build and install mulle-layout and all dependencies:
+### Install with mulle-sde
+
+Use [mulle-sde](https://mulle-sde.github.io/) to build and install mulle-layout and all dependencies:
 
 ``` sh
 mulle-sde install --prefix /usr/local \
@@ -294,16 +308,12 @@ Install the requirements:
 |----------------------------------------------|-----------------------
 | [mulle-geometry](https://github.com/mulle-gfx/mulle-geometry)             | 🔭 Basic geometric types
 
-Download the latest [tar](https://github.com/mulle-gfx/mulle-layout/archive/refs/tags/latest.tar.gz) or [zip](https://github.com/mulle-gfx/mulle-layout/archive/refs/tags/latest.zip) archive and unpack it.
-
 Install **mulle-layout** into `/usr/local` with [cmake](https://cmake.org):
 
 ``` sh
-PREFIX_DIR="/usr/local"
-cmake -B build                               \
-      -DMULLE_SDK_PATH="${PREFIX_DIR}"       \
-      -DCMAKE_INSTALL_PREFIX="${PREFIX_DIR}" \
-      -DCMAKE_PREFIX_PATH="${PREFIX_DIR}"    \
+cmake -B build \
+      -DCMAKE_INSTALL_PREFIX=/usr/local \
+      -DCMAKE_PREFIX_PATH=/usr/local \
       -DCMAKE_BUILD_TYPE=Release &&
 cmake --build build --config Release &&
 cmake --install build --config Release
