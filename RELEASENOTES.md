@@ -1,3 +1,21 @@
+### 0.1.2
+
+
+* document adding mulle-layout as a CMake subproject via FetchContent
+* refresh install instructions with ``MULLE_SDK_PATH`,` download links and cmake layout
+* clarify API reference for `CGRectDivide` edge handling, content-mode transform non-uniform scaling, and remaining row content rect
+
+
+
+* Document manual incremental row/column layout with a C usage example
+* Note mulle-layout is a component of mulle-gfx, usually not added individually
+* Replace the cmake FetchContent guide with mulle-sde and clib instructions
+* Simplify the standalone cmake install commands
+
+
+* `MulleLayoutGetRemainingRowContentRect` now bases the remaining row content rect on the current row instead of the original layout rect, so wrapped rows no longer overlap rows that were already placed
+* `CGAffineTransformMakeWithContentMode` computes the source-origin offset correctly for rotations combined with non-uniform scale, keeping the source point aligned with the placed rect after rotation
+
 ### 0.1.1
 
 Various small improvements
