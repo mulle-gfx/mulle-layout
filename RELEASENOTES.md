@@ -1,6 +1,8 @@
 ### 0.1.2
 
 
+
+
 * document adding mulle-layout as a CMake subproject via FetchContent
 * refresh install instructions with ``MULLE_SDK_PATH`,` download links and cmake layout
 * clarify API reference for `CGRectDivide` edge handling, content-mode transform non-uniform scaling, and remaining row content rect
